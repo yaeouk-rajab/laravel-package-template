@@ -72,10 +72,27 @@ Keep `composer.json`, the matrix in `.github/workflows/ci.yml`, and
 specific database, override the connection in `getEnvironmentSetUp()` and add
 a `services:` block to the `test` job in `ci.yml`.
 
+## Releasing
+
+Add a `## [X.Y.Z]` section to `CHANGELOG.md` and merge it. After CI has passed
+for that commit on `main`, push a tag `vX.Y.Z` (or `vX.Y.Z-rc.1`, which uses
+the same section and is marked as a pre-release). The release workflow installs
+the archive into a fresh Laravel app (`.github/scripts/install-smoke-test.sh`),
+then creates a GitHub Release with the archive, its checksum and signed build
+provenance. Check a downloaded archive with:
+
+```bash
+gh attestation verify <archive>.tar.gz --repo <owner>/<repository>
+```
+
+After submitting the package to Packagist, set the repository variable
+`PACKAGIST` to `true`. Releases then also wait for Packagist to list the
+version and install it from there.
+
 ## Before the first release
 
 1. Edit the author block in `composer.json` and the copyright line in `LICENSE`
    (the template ships an MIT placeholder).
 2. Replace the example behaviour in `src/`, keep the tests green.
-3. Tag `v0.1.0` and submit the package to Packagist.
+3. Tag `v0.1.0` (see Releasing) and submit the package to Packagist.
 4. Turn on branch protection for `main` and require the CI jobs.
